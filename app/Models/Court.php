@@ -14,6 +14,10 @@ class Court extends Model
         'venue_id',
         'sport_id',
         'name',
+        'open_time',
+        'close_time',
+        'hourly_rate',
+        'description',
         'is_active',
         'created_at',
     ];
@@ -22,6 +26,7 @@ class Court extends Model
     {
         return [
             'is_active' => 'boolean',
+            'hourly_rate' => 'decimal:2',
             'created_at' => 'datetime',
         ];
     }
@@ -41,9 +46,13 @@ class Court extends Model
         return $this->hasMany(TimeSlot::class, 'court_id');
     }
 
+    public function bookings(): HasMany
+    {
+        return $this->hasManyThrough(Booking::class, TimeSlot::class, 'court_id', 'slot_id');
+    }
+
     public function deactivateField(): void
     {
         $this->update(['is_active' => false]);
     }
 }
-

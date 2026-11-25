@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CourtCatalogController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\UserBookingController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController as SuperAdminActivityLogController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\ReportController as SuperAdminReportController;
@@ -18,6 +22,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
+// Midtrans Webhook Notification
+Route::post('/api/midtrans/webhook', [MidtransWebhookController::class, 'handle'])->name('midtrans.webhook');
+
+// Court Catalog (Public)
+Route::get('/courts', [CourtCatalogController::class, 'index'])->name('courts.index');
+Route::get('/courts/{court}', [CourtCatalogController::class, 'show'])->name('courts.show');
+
+// Checkout / Pembayaran Snap
+Route::get('/checkout/{booking}', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::get('/checkout/{booking}/finish', [CheckoutController::class, 'finish'])->name('checkout.finish');
+Route::get('/bookings/{booking:booking_code}/checkout', [CheckoutController::class, 'show'])->name('bookings.checkout');
+
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store'])
@@ -31,6 +47,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Customer Booking & History Routes
+    Route::get('/bookings', [UserBookingController::class, 'index'])->name('bookings.index');
+    Route::post('/bookings', [UserBookingController::class, 'store'])->name('bookings.store');
+    Route::get('/bookings/{booking}', [UserBookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/cancel', [UserBookingController::class, 'cancel'])->name('bookings.cancel');
+
     Route::get('/dashboard', function () {
         if (auth()->user()->role === 'SUPER_ADMIN') {
             return redirect()->route('superadmin.dashboard');

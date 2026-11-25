@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'superadmin' => \App\Http\Middleware\EnsureUserIsSuperAdmin::class,
             'venueowner' => \App\Http\Middleware\EnsureUserIsVenueOwner::class,
         ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'api/midtrans/webhook',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
