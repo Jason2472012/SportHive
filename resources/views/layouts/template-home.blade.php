@@ -526,11 +526,12 @@
             <a class="logo" href="{{ route('home') }}">{{ config('app.name', 'Sports Booking') }}</a>
             <button class="nav-toggle" type="button" aria-label="Buka menu" aria-controls="site-menu" aria-expanded="false">&#9776;</button>
             <ul class="nav-links" id="site-menu">
-                <li><a href="{{ route('home') }}#venue">Lapangan</a></li>
-                <li><a href="{{ route('home') }}#open-room">Open Room</a></li>
+                <li><a href="{{ route('courts.index') }}">Lapangan</a></li>
+                <li><a href="{{ auth()->check() ? route('rooms.index') : route('home') . '#open-room' }}">Open Room</a></li>
                 <li><a href="{{ route('home') }}#cara-kerja">Cara Kerja</a></li>
                 <li><a href="{{ route('home') }}#kontak">Kontak</a></li>
                 @auth
+                    <li><a href="{{ route('bookings.index') }}">Pemesanan</a></li>
                     <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
@@ -558,8 +559,8 @@
                 <div>
                     <h2>Jelajahi</h2>
                     <ul>
-                        <li><a href="{{ route('home') }}#venue">Lapangan</a></li>
-                        <li><a href="{{ route('home') }}#open-room">Open Room</a></li>
+                        <li><a href="{{ route('courts.index') }}">Lapangan</a></li>
+                        <li><a href="{{ auth()->check() ? route('rooms.index') : route('home') . '#open-room' }}">Open Room</a></li>
                     </ul>
                 </div>
                 <div>

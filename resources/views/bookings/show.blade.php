@@ -10,6 +10,12 @@
             <h1 style="font-size: 1.75rem; font-weight: 800; margin-top: 8px; margin-bottom: 4px;">Detail E-Tiket Lapangan</h1>
         </div>
 
+        @if(session('error'))
+            <div style="background: #fee2e2; color: #991b1b; padding: 14px 18px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem;">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="card" style="padding: 32px; border-radius: 20px; margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed var(--border); padding-bottom: 20px; margin-bottom: 24px;">
                 <div>
@@ -33,7 +39,7 @@
                 <div>
                     <span class="muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Waktu Bermain</span>
                     <strong style="font-size: 1rem;">
-                        {{ $booking->start_time && $booking->end_time ? substr($booking->start_time, 0, 5) . ' - ' . substr($booking->end_time, 0, 5) : ($booking->slot?->start_at ? $booking->slot->start_at->format('H:i') . ' - ' . $b->slot->end_at->format('H:i') : '-') }} WIB
+                        {{ $booking->start_time && $booking->end_time ? substr($booking->start_time, 0, 5) . ' - ' . substr($booking->end_time, 0, 5) : ($booking->slot?->start_at && $booking->slot?->end_at ? $booking->slot->start_at->format('H:i') . ' - ' . $booking->slot->end_at->format('H:i') : '-') }} WIB
                     </strong>
                 </div>
                 <div>
@@ -65,8 +71,13 @@
             </div>
         </div>
 
-        <div style="text-align: center;">
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
             <a href="{{ route('bookings.index') }}" class="button button-outline">Kembali ke Daftar Pemesanan</a>
+            @if($booking->openRoom)
+                <a href="{{ route('rooms.show', $booking->openRoom) }}" class="button">Lihat Open Room</a>
+            @elseif(auth()->check() && (int) $booking->user_id === (int) auth()->id() && $booking->canOpenRoom())
+                <a href="{{ route('rooms.create', $booking) }}" class="button">Buka Open Room</a>
+            @endif
         </div>
     </div>
 </section>

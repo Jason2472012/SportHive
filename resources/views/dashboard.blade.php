@@ -14,5 +14,10 @@
         </div>
         <p>Anda berhasil masuk ke akun.</p>
         <span class="role">{{ str_replace('_', ' ', strtolower(auth()->user()->role)) }}</span>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+            <a href="{{ route('courts.index') }}" style="padding: 10px 16px; border-radius: 10px; background: #16834a; color: white; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Cari Lapangan</a>
+            <a href="{{ route('bookings.index') }}" style="padding: 10px 16px; border-radius: 10px; border: 1px solid #d1d5db; color: #14251c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Pemesanan Saya</a>
+            <a href="{{ route('rooms.index') }}" style="padding: 10px 16px; border-radius: 10px; border: 1px solid #d1d5db; color: #14251c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Jelajahi Open Room</a>
+        </div>
     </section>
 @endsection

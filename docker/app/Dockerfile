@@ -14,8 +14,9 @@ RUN apk add --no-cache \
 # Install PHP extensions required by Laravel
 RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
-# Copy OPcache configuration for optimal performance
+# Copy OPcache and PHP-FPM pool configuration for optimal performance
 COPY docker/app/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+COPY docker/app/www.conf /usr/local/etc/php-fpm.d/zz-performance.conf
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
