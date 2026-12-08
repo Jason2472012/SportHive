@@ -2,20 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ChatMessage extends Model
 {
-    use HasFactory;
+    public $timestamps = false;
 
-    public const UPDATED_AT = null;
+    protected $table = 'chat_messages';
 
     protected $fillable = [
         'room_id',
         'sender_id',
         'body',
+        'created_at',
     ];
 
     protected function casts(): array

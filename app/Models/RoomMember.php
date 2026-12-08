@@ -2,17 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RoomMember extends Model
 {
-    use HasFactory;
-
     public $timestamps = false;
+
     public $incrementing = false;
-    protected $primaryKey = null;
+
+    protected $table = 'room_members';
 
     protected $fillable = [
         'room_id',

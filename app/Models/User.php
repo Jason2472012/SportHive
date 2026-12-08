@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -17,9 +16,9 @@ class User extends Authenticatable
     protected $authPasswordName = 'password_hash';
 
     protected $fillable = [
+        'role',
         'name',
         'email',
-        'role',
         'password_hash',
         'phone',
         'photo_url',
@@ -32,18 +31,33 @@ class User extends Authenticatable
         'password_hash',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
             'rating_avg' => 'decimal:2',
             'rating_count' => 'integer',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'SUPER_ADMIN';
+    }
+
+    public function isVenueOwner(): bool
+    {
+        return $this->role === 'VENUE_OWNER';
+    }
+
+    public function getAverageRating(): float
+    {
+        return (float) $this->rating_avg;
+    }
+
+    public function getRatingCount(): int
+    {
+        return (int) $this->rating_count;
     }
 
     public function venues(): HasMany
@@ -56,35 +70,9 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class, 'user_id');
     }
 
-    public function roomMemberships(): HasMany
+    public function sportProfiles(): HasMany
     {
-        return $this->hasMany(RoomMember::class, 'user_id');
-    }
-
-    public function rooms(): BelongsToMany
-    {
-        return $this->belongsToMany(OpenRoom::class, 'room_members', 'user_id', 'room_id')
-            ->withPivot('joined_at');
-    }
-
-    public function joinRequests(): HasMany
-    {
-        return $this->hasMany(JoinRequest::class, 'user_id');
-    }
-
-    public function chatMessages(): HasMany
-    {
-        return $this->hasMany(ChatMessage::class, 'sender_id');
-    }
-
-    public function ratingsGiven(): HasMany
-    {
-        return $this->hasMany(Rating::class, 'rater_id');
-    }
-
-    public function ratingsReceived(): HasMany
-    {
-        return $this->hasMany(Rating::class, 'ratee_id');
+        return $this->hasMany(UserSportProfile::class, 'user_id');
     }
 
     public function notifications(): HasMany
@@ -92,23 +80,13 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class, 'user_id');
     }
 
-    public function reportsSubmitted(): HasMany
+    public function reports(): HasMany
     {
         return $this->hasMany(Report::class, 'reporter_id');
-    }
-
-    public function reportsHandled(): HasMany
-    {
-        return $this->hasMany(Report::class, 'handled_by');
     }
 
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class, 'user_id');
-    }
-
-    public function sportProfiles(): HasMany
-    {
-        return $this->hasMany(UserSportProfile::class, 'user_id');
     }
 }

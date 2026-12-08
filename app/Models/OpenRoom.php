@@ -2,15 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OpenRoom extends Model
 {
-    use HasFactory;
+    protected $table = 'open_rooms';
 
     protected $fillable = [
         'booking_id',
@@ -28,8 +26,6 @@ class OpenRoom extends Model
         return [
             'quota' => 'integer',
             'fee_per_person' => 'decimal:2',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
         ];
     }
 
@@ -43,15 +39,9 @@ class OpenRoom extends Model
         return $this->belongsTo(SportSkillLevel::class, 'skill_target_id');
     }
 
-    public function roomMembers(): HasMany
+    public function members(): HasMany
     {
         return $this->hasMany(RoomMember::class, 'room_id');
-    }
-
-    public function members(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'room_members', 'room_id', 'user_id')
-            ->withPivot('joined_at');
     }
 
     public function joinRequests(): HasMany
@@ -67,6 +57,16 @@ class OpenRoom extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class, 'room_id');
+    }
+
+    public function getRemainingSlots(): int
+    {
+        return max(0, (int) $this->quota - $this->members()->count());
+    }
+
+    public function isFull(): bool
+    {
+        return $this->getRemainingSlots() <= 0;
     }
 }
 

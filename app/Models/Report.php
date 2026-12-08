@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Report extends Model
 {
-    use HasFactory;
-
-    public const UPDATED_AT = null;
+    public $timestamps = false;
 
     protected $fillable = [
         'reporter_id',
@@ -19,6 +16,7 @@ class Report extends Model
         'reason',
         'status',
         'handled_by',
+        'created_at',
         'resolved_at',
     ];
 
@@ -38,6 +36,15 @@ class Report extends Model
     public function handler(): BelongsTo
     {
         return $this->belongsTo(User::class, 'handled_by');
+    }
+
+    public function updateReportStatus(string $status, ?int $handlerId = null): void
+    {
+        $this->update([
+            'status' => $status,
+            'handled_by' => $handlerId,
+            'resolved_at' => in_array($status, ['RESOLVED', 'DISMISSED'], true) ? now() : null,
+        ]);
     }
 }
 

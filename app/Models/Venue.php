@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Venue extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'owner_id',
         'name',
@@ -31,8 +28,6 @@ class Venue extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'validated_at' => 'datetime',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
         ];
     }
 
@@ -49,6 +44,15 @@ class Venue extends Model
     public function courts(): HasMany
     {
         return $this->hasMany(Court::class, 'venue_id');
+    }
+
+    public function verifyVenue(string $status, ?int $validatorId = null): void
+    {
+        $this->update([
+            'validation_status' => $status,
+            'validated_by' => $validatorId,
+            'validated_at' => now(),
+        ]);
     }
 }
 

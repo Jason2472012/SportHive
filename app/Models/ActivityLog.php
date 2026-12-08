@@ -2,21 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ActivityLog extends Model
 {
-    use HasFactory;
+    public $timestamps = false;
 
-    public const UPDATED_AT = null;
+    protected $table = 'activity_logs';
 
     protected $fillable = [
         'user_id',
         'action',
         'detail',
         'ip_address',
+        'created_at',
     ];
 
     protected function casts(): array
@@ -29,6 +29,17 @@ class ActivityLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public static function recordLog(?int $userId, string $action, ?string $detail = null, ?string $ipAddress = null): self
+    {
+        return self::query()->create([
+            'user_id' => $userId,
+            'action' => $action,
+            'detail' => $detail,
+            'ip_address' => $ipAddress ?? request()?->ip(),
+            'created_at' => now(),
+        ]);
     }
 }
 

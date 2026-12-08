@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TimeSlot extends Model
 {
-    use HasFactory;
+    protected $table = 'time_slots';
 
     protected $fillable = [
         'court_id',
@@ -27,8 +26,6 @@ class TimeSlot extends Model
             'end_at' => 'datetime',
             'price' => 'decimal:2',
             'held_until' => 'datetime',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
         ];
     }
 
@@ -40,6 +37,20 @@ class TimeSlot extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'slot_id');
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->status === 'AVAILABLE';
+    }
+
+    public function getDurationInHours(): float
+    {
+        if (! $this->start_at || ! $this->end_at) {
+            return 0.0;
+        }
+
+        return round($this->start_at->diffInMinutes($this->end_at) / 60, 2);
     }
 }
 
