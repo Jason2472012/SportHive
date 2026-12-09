@@ -4,15 +4,19 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourtCatalogController;
+use App\Http\Controllers\JoinRequestController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpenRoomController;
-use App\Http\Controllers\UserBookingController;
+use App\Http\Controllers\PlayerProfileController;
+use App\Http\Controllers\RoomChatController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController as SuperAdminActivityLogController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\ReportController as SuperAdminReportController;
 use App\Http\Controllers\SuperAdmin\SportController as SuperAdminSportController;
 use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use App\Http\Controllers\SuperAdmin\VenueController as SuperAdminVenueController;
+use App\Http\Controllers\UserBookingController;
 use App\Http\Controllers\VenueOwner\BookingController as VenueOwnerBookingController;
 use App\Http\Controllers\VenueOwner\CourtController as VenueOwnerCourtController;
 use App\Http\Controllers\VenueOwner\DashboardController as VenueOwnerDashboardController;
@@ -59,6 +63,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/rooms/{room}', [OpenRoomController::class, 'show'])->name('rooms.show');
     Route::get('/bookings/{booking}/rooms/create', [OpenRoomController::class, 'create'])->name('rooms.create');
     Route::post('/bookings/{booking}/rooms', [OpenRoomController::class, 'store'])->name('rooms.store');
+
+    // Join Request Routes (Player / Member side)
+    Route::post('/rooms/{room}/join-requests', [JoinRequestController::class, 'store'])->name('rooms.join-requests.store');
+    Route::delete('/rooms/{room}/join-requests', [JoinRequestController::class, 'destroy'])->name('rooms.join-requests.destroy');
+
+    // Player Profile Preview (for Room Roster & Chat Participants)
+    Route::get('/players/{user}', [PlayerProfileController::class, 'show'])->name('players.show');
+
+    // Room Chat Routes (Organizer & Accepted Room Members Only)
+    Route::middleware('room.member')->group(function () {
+        Route::get('/rooms/{room}/chat', [RoomChatController::class, 'show'])->name('rooms.chat.show');
+        Route::get('/rooms/{room}/chat/messages', [RoomChatController::class, 'messages'])->name('rooms.chat.messages');
+        Route::post('/rooms/{room}/chat/messages', [RoomChatController::class, 'store'])->name('rooms.chat.store');
+    });
+
+    // Notification Center Routes
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/unread-summary', [NotificationController::class, 'unreadSummary'])->name('notifications.unread-summary');
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     Route::get('/dashboard', function () {
         if (auth()->user()->role === 'SUPER_ADMIN') {

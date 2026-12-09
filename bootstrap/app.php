@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureRoomMember;
+use App\Http\Middleware\EnsureUserIsSuperAdmin;
+use App\Http\Middleware\EnsureUserIsVenueOwner;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,8 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'superadmin' => \App\Http\Middleware\EnsureUserIsSuperAdmin::class,
-            'venueowner' => \App\Http\Middleware\EnsureUserIsVenueOwner::class,
+            'superadmin' => EnsureUserIsSuperAdmin::class,
+            'venueowner' => EnsureUserIsVenueOwner::class,
+            'room.member' => EnsureRoomMember::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [
