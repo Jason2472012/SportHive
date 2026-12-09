@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('description', 'Temukan lapangan dan teman bermain olahraga di dekatmu.')">
     <title>@yield('title', config('app.name', 'Sports Booking'))</title>
     <style>
@@ -95,6 +96,111 @@
 
         .nav-links form {
             margin: 0;
+        }
+
+        .notif-nav {
+            position: relative;
+        }
+
+        .notif-bell-btn {
+            position: relative;
+            display: inline-flex;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: white;
+            color: var(--ink);
+            cursor: pointer;
+            transition: border-color .2s, color .2s, background .2s;
+        }
+
+        .notif-bell-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--soft);
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            display: inline-flex;
+            min-width: 19px;
+            height: 19px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #dc2626;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .notif-badge[hidden] {
+            display: none;
+        }
+
+        .notif-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            z-index: 40;
+            display: none;
+            width: min(360px, 88vw);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 18px 44px rgb(15 45 28 / 16%);
+        }
+
+        .notif-dropdown.is-open {
+            display: block;
+        }
+
+        .notif-dropdown-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            background: #fafdfb;
+        }
+
+        .notif-dropdown-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .notif-dropdown-item {
+            display: block;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+
+        .notif-dropdown-item:hover {
+            background: var(--soft);
+        }
+
+        .notif-dropdown-item.is-unread {
+            background: #f2faf4;
+        }
+
+        .notif-dropdown-foot {
+            display: block;
+            padding: 11px 16px;
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #fafdfb;
         }
 
         .button {
@@ -533,6 +639,50 @@
                 @auth
                     <li><a href="{{ route('bookings.index') }}">Pemesanan</a></li>
                     <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                    <li class="notif-nav" id="notif-nav" data-summary-url="{{ route('notifications.unread-summary') }}">
+                        <button type="button"
+                                class="notif-bell-btn"
+                                id="notif-bell-btn"
+                                aria-label="Notifikasi"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span class="notif-badge" id="notif-bell-badge" {{ ($navUnreadNotificationsCount ?? 0) > 0 ? '' : 'hidden' }}>
+                                {{ ($navUnreadNotificationsCount ?? 0) > 99 ? '99+' : ($navUnreadNotificationsCount ?? 0) }}
+                            </span>
+                        </button>
+                        <div class="notif-dropdown" id="notif-dropdown" role="menu">
+                            <div class="notif-dropdown-head">
+                                <strong style="font-size: 0.9rem;">Notifikasi</strong>
+                                <form method="POST" action="{{ route('notifications.read-all') }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="button-quiet" style="font-size: 0.78rem; color: var(--primary); font-weight: 700; cursor: pointer;">
+                                        Tandai semua dibaca
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="notif-dropdown-list" id="notif-dropdown-list">
+                                @forelse($navRecentNotifications ?? collect() as $navNotif)
+                                    <a href="{{ route('notifications.open', $navNotif) }}" class="notif-dropdown-item {{ $navNotif->isRead() ? '' : 'is-unread' }}">
+                                        <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px;">
+                                            <strong style="font-size: 0.83rem;">{{ $navNotif->title ?: $navNotif->typeLabel() }}</strong>
+                                            <span class="muted" style="font-size: 0.72rem; white-space: nowrap;">{{ $navNotif->created_at?->diffForHumans() }}</span>
+                                        </div>
+                                        <div class="muted" style="font-size: 0.8rem; line-height: 1.4;">{{ \Illuminate\Support\Str::limit($navNotif->body, 85) }}</div>
+                                    </a>
+                                @empty
+                                    <div style="padding: 20px 16px; text-align: center; font-size: 0.84rem;" class="muted">
+                                        Belum ada notifikasi.
+                                    </div>
+                                @endforelse
+                            </div>
+                            <a href="{{ route('notifications.index') }}" class="notif-dropdown-foot">Lihat Semua Notifikasi &rarr;</a>
+                        </div>
+                    </li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -589,6 +739,79 @@
             menuToggle.setAttribute('aria-expanded', String(! isExpanded));
             siteMenu?.classList.toggle('is-open', ! isExpanded);
         });
+
+        (function () {
+            const nav = document.getElementById('notif-nav');
+            const bellBtn = document.getElementById('notif-bell-btn');
+            const dropdown = document.getElementById('notif-dropdown');
+            const badge = document.getElementById('notif-bell-badge');
+            const list = document.getElementById('notif-dropdown-list');
+
+            if (!nav || !bellBtn || !dropdown) return;
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text ?? '';
+                return div.innerHTML;
+            }
+
+            async function refreshNotifSummary() {
+                if (document.hidden) return;
+                const url = nav.dataset.summaryUrl;
+                if (!url) return;
+
+                try {
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+
+                    if (badge) {
+                        const count = Number(data.unread_count || 0);
+                        if (count > 0) {
+                            badge.textContent = count > 99 ? '99+' : String(count);
+                            badge.hidden = false;
+                        } else {
+                            badge.hidden = true;
+                        }
+                    }
+
+                    if (list && Array.isArray(data.items)) {
+                        if (data.items.length === 0) {
+                            list.innerHTML = '<div style="padding: 20px 16px; text-align: center; font-size: 0.84rem;" class="muted">Belum ada notifikasi.</div>';
+                        } else {
+                            list.innerHTML = data.items.map((item) => `
+                                <a href="${escapeHtml(item.open_url)}" class="notif-dropdown-item ${item.is_read ? '' : 'is-unread'}">
+                                    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:2px;">
+                                        <strong style="font-size:0.83rem;">${escapeHtml(item.title)}</strong>
+                                        <span class="muted" style="font-size:0.72rem;white-space:nowrap;">${escapeHtml(item.time_human)}</span>
+                                    </div>
+                                    <div class="muted" style="font-size:0.8rem;line-height:1.4;">${escapeHtml((item.body || '').slice(0, 85))}</div>
+                                </a>
+                            `).join('');
+                        }
+                    }
+                } catch (_) {
+                    // Ignore transient network errors
+                }
+            }
+
+            bellBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const willOpen = !dropdown.classList.contains('is-open');
+                dropdown.classList.toggle('is-open', willOpen);
+                bellBtn.setAttribute('aria-expanded', String(willOpen));
+                if (willOpen) refreshNotifSummary();
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!nav.contains(event.target)) {
+                    dropdown.classList.remove('is-open');
+                    bellBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            setInterval(refreshNotifSummary, 15000);
+        })();
     </script>
     @stack('scripts')
 </body>

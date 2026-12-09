@@ -18,6 +18,12 @@
             <a href="{{ route('courts.index') }}" style="padding: 10px 16px; border-radius: 10px; background: #16834a; color: white; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Cari Lapangan</a>
             <a href="{{ route('bookings.index') }}" style="padding: 10px 16px; border-radius: 10px; border: 1px solid #d1d5db; color: #14251c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Pemesanan Saya</a>
             <a href="{{ route('rooms.index') }}" style="padding: 10px 16px; border-radius: 10px; border: 1px solid #d1d5db; color: #14251c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Jelajahi Open Room</a>
+            <a href="{{ route('notifications.index') }}" style="padding: 10px 16px; border-radius: 10px; border: 1px solid #d1d5db; color: #14251c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                Notifikasi
+                @if(($navUnreadNotificationsCount ?? 0) > 0)
+                    <span style="display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #dc2626; color: white; font-size: 0.75rem;">{{ $navUnreadNotificationsCount }}</span>
+                @endif
+            </a>
         </div>
     </section>
 @endsection

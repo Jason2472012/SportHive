@@ -75,6 +75,21 @@ class User extends Authenticatable
         return $this->hasMany(UserSportProfile::class, 'user_id');
     }
 
+    public function roomMemberships(): HasMany
+    {
+        return $this->hasMany(RoomMember::class, 'user_id');
+    }
+
+    public function joinRequests(): HasMany
+    {
+        return $this->hasMany(JoinRequest::class, 'user_id');
+    }
+
+    public function ratingsReceived(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'ratee_id');
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'user_id');
