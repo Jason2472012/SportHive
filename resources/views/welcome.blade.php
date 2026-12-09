@@ -10,7 +10,7 @@
             <h1>Booking lapangan dalam kurang dari 5 menit</h1>
             <p class="hero-copy">Pilih lapangan, cek jadwal, lalu ajak pemain lain lewat Open Room.</p>
 
-            <form class="search-panel" action="{{ route('home') }}" method="GET">
+            <form class="search-panel" action="{{ route('courts.index') }}" method="GET">
                 <div class="field">
                     <label for="sport">Olahraga</label>
                     <select id="sport" name="sport_id">
@@ -39,7 +39,7 @@
                     <label for="time">Jam</label>
                     <input id="time" type="time" name="time">
                 </div>
-                <a class="button" href="#venue">Cari Lapangan</a>
+                <button class="button" type="submit">Cari Lapangan</button>
             </form>
         </div>
     </section>
@@ -103,7 +103,7 @@
                     <p class="eyebrow">Venue populer</p>
                     <h2>Lapangan pilihan untuk kamu</h2>
                 </div>
-                <a href="{{ route('register') }}" class="button button-outline">Lihat Semua</a>
+                <a href="{{ route('courts.index') }}" class="button button-outline">Lihat Semua</a>
             </div>
             <div class="card-grid">
                 <article class="card">
@@ -154,7 +154,7 @@
                     <h2>Cari teman main sekarang</h2>
                     <p class="muted">Contoh sesi yang masih mencari pemain.</p>
                 </div>
-                <a href="{{ route('register') }}" class="button button-outline">Jelajahi Room</a>
+                <a href="{{ route('rooms.index') }}" class="button button-outline">Jelajahi Room</a>
             </div>
             <div class="card-grid">
                 <article class="card">

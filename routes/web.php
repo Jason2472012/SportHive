@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourtCatalogController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\OpenRoomController;
 use App\Http\Controllers\UserBookingController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController as SuperAdminActivityLogController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -52,6 +53,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings', [UserBookingController::class, 'store'])->name('bookings.store');
     Route::get('/bookings/{booking}', [UserBookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/cancel', [UserBookingController::class, 'cancel'])->name('bookings.cancel');
+
+    // Open Room & Matchmaking Routes
+    Route::get('/rooms', [OpenRoomController::class, 'index'])->name('rooms.index');
+    Route::get('/rooms/{room}', [OpenRoomController::class, 'show'])->name('rooms.show');
+    Route::get('/bookings/{booking}/rooms/create', [OpenRoomController::class, 'create'])->name('rooms.create');
+    Route::post('/bookings/{booking}/rooms', [OpenRoomController::class, 'store'])->name('rooms.store');
 
     Route::get('/dashboard', function () {
         if (auth()->user()->role === 'SUPER_ADMIN') {

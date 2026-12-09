@@ -67,7 +67,7 @@ class UserBookingController extends Controller
             abort(403, 'Akses tidak diizinkan.');
         }
 
-        $booking->loadMissing(['slot.court.venue', 'slot.court.sport', 'user']);
+        $booking->loadMissing(['slot.court.venue', 'slot.court.sport', 'court.venue', 'court.sport', 'user', 'openRoom']);
 
         return view('bookings.show', [
             'booking' => $booking,
@@ -117,11 +117,10 @@ class UserBookingController extends Controller
             }
         }
 
-        $hourlyRate = (float) ($court->hourly_rate > 0 ? $court->hourly_rate : 100000);
-        $totalPrice = $hourlyRate * $durationHours;
+        $defaultHourlyRate = (float) ($court->hourly_rate > 0 ? $court->hourly_rate : 100000);
 
         try {
-            $booking = DB::transaction(function () use ($court, $bookingDate, $hours, $startTimeStr, $endTimeStr, $durationHours, $totalPrice, $now, $request) {
+            $booking = DB::transaction(function () use ($court, $bookingDate, $hours, $startTimeStr, $endTimeStr, $durationHours, $defaultHourlyRate, $now, $request) {
                 // 1. Lock existing active overlapping bookings for this court
                 $overlappingBookings = Booking::query()
                     ->whereHas('slot', function ($q) use ($court) {
@@ -158,33 +157,57 @@ class UserBookingController extends Controller
                     }
                 }
 
-                // 2. Find or create the primary time_slot record for relationship integrity
+                // 2. Check ALL selected hours in time_slots (lock + status + dynamic price)
+                $totalPrice = 0.0;
+                $firstSlot = null;
+                $firstHourPrice = $defaultHourlyRate;
+
+                foreach ($hours as $index => $h) {
+                    $slotStartAt = $bookingDate->copy()->setHour($h)->setMinute(0)->setSecond(0);
+
+                    $existingSlot = TimeSlot::query()
+                        ->where('court_id', $court->id)
+                        ->where('start_at', $slotStartAt)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($existingSlot) {
+                        if (in_array(strtoupper((string) $existingSlot->status), ['BOOKED', 'OFF', 'DISABLED', 'HELD'], true)) {
+                            throw new Exception("Slot jam " . sprintf('%02d:00', $h) . " tidak tersedia atau sedang dinonaktifkan.");
+                        }
+
+                        $hourPrice = $existingSlot->price !== null ? (float) $existingSlot->price : $defaultHourlyRate;
+                    } else {
+                        $hourPrice = $defaultHourlyRate;
+                    }
+
+                    $totalPrice += $hourPrice;
+
+                    if ($index === 0) {
+                        $firstSlot = $existingSlot;
+                        $firstHourPrice = $hourPrice;
+                    }
+                }
+
+                // 3. Hold or create the primary time_slot record for relationship integrity
                 $firstStartAt = $bookingDate->copy()->setHour($hours[0])->setMinute(0)->setSecond(0);
                 $firstEndAt = $bookingDate->copy()->setHour($hours[0] + 1)->setMinute(0)->setSecond(0);
 
-                $slot = TimeSlot::query()
-                    ->where('court_id', $court->id)
-                    ->where('start_at', $firstStartAt)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (! $slot) {
+                if (! $firstSlot) {
                     $slot = TimeSlot::create([
                         'court_id' => $court->id,
                         'start_at' => $firstStartAt,
                         'end_at' => $firstEndAt,
-                        'price' => $court->hourly_rate > 0 ? $court->hourly_rate : 100000,
+                        'price' => $firstHourPrice,
                         'status' => 'HELD',
                     ]);
                 } else {
-                    if (in_array(strtoupper($slot->status), ['BOOKED', 'OFF'])) {
-                        throw new Exception("Slot jam ini tidak tersedia.");
-                    }
-                    $slot->status = 'HELD';
-                    $slot->save();
+                    $firstSlot->status = 'HELD';
+                    $firstSlot->save();
+                    $slot = $firstSlot;
                 }
 
-                // 3. Create the Booking with PENDING status (mapped to pending_payment) and 15 mins expiration
+                // 4. Create the Booking with PENDING status (mapped to pending_payment) and 15 mins expiration
                 $bookingCode = 'SH-' . strtoupper(uniqid());
 
                 $booking = Booking::create([
@@ -199,7 +222,7 @@ class UserBookingController extends Controller
                     'duration_hours' => $durationHours,
                     'status' => 'PENDING',
                     'total_price' => $totalPrice,
-                    'gross_amount' => (int) $totalPrice,
+                    'gross_amount' => (int) round($totalPrice),
                     'expires_at' => $now->copy()->addMinutes(15),
                 ]);
 

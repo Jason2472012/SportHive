@@ -14,5 +14,6 @@ class DatabaseSeeder extends Seeder
         $this->call(SuperAdminSeeder::class);
         $this->call(VenueOwnerSeeder::class);
         $this->call(CourtSeeder::class);
+        $this->call(PlayerAndOpenRoomSeeder::class);
     }
 }

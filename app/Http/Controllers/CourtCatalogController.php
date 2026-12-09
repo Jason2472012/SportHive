@@ -52,6 +52,16 @@ class CourtCatalogController extends Controller
     {
         $court->loadMissing(['venue', 'sport']);
 
+        $user = $request->user();
+        $isAdminOrOwner = $user && (
+            $user->role === 'SUPER_ADMIN' ||
+            ($user->role === 'VENUE_OWNER' && (int) $court->venue?->owner_id === (int) $user->id)
+        );
+
+        if (! $isAdminOrOwner && (! $court->is_active || $court->venue?->validation_status !== 'APPROVED')) {
+            abort(404, 'Lapangan tidak tersedia.');
+        }
+
         $selectedDate = $request->query('date', Carbon::today()->toDateString());
 
         // Ensure date cannot be in the past
