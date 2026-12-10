@@ -6,6 +6,8 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourtCatalogController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OpenRoomController;
+use App\Http\Controllers\PlayerDashboardController;
+use App\Http\Controllers\PlayerProfileController;
 use App\Http\Controllers\UserBookingController;
 use App\Http\Controllers\SuperAdmin\ActivityLogController as SuperAdminActivityLogController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
@@ -48,6 +50,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/register/success', [RegisteredUserController::class, 'success'])->name('register.success');
+
     // Customer Booking & History Routes
     Route::get('/bookings', [UserBookingController::class, 'index'])->name('bookings.index');
     Route::post('/bookings', [UserBookingController::class, 'store'])->name('bookings.store');
@@ -60,17 +64,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/bookings/{booking}/rooms/create', [OpenRoomController::class, 'create'])->name('rooms.create');
     Route::post('/bookings/{booking}/rooms', [OpenRoomController::class, 'store'])->name('rooms.store');
 
-    Route::get('/dashboard', function () {
-        if (auth()->user()->role === 'SUPER_ADMIN') {
-            return redirect()->route('superadmin.dashboard');
-        }
+    // Kelola Profil Pemain & Skill Level Olahraga
+    Route::get('/profile', [PlayerProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [PlayerProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/sports', [PlayerProfileController::class, 'storeSport'])->name('profile.sports.store');
+    Route::put('/profile/sports/{sport}', [PlayerProfileController::class, 'updateSport'])->name('profile.sports.update');
+    Route::delete('/profile/sports/{sport}', [PlayerProfileController::class, 'destroySport'])->name('profile.sports.destroy');
 
-        if (auth()->user()->role === 'VENUE_OWNER') {
-            return redirect()->route('venueowner.dashboard');
-        }
-
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [PlayerDashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('superadmin')
         ->name('superadmin.')

@@ -532,6 +532,7 @@
                 <li><a href="{{ route('home') }}#kontak">Kontak</a></li>
                 @auth
                     <li><a href="{{ route('bookings.index') }}">Pemesanan</a></li>
+                    <li><a href="{{ route('profile.edit') }}">Profil Saya</a></li>
                     <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
