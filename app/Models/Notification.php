@@ -54,7 +54,45 @@ class Notification extends Model
 
     public function markAsRead(): void
     {
-        $this->update(['read_at' => now()]);
+        if ($this->read_at === null) {
+            $this->update(['read_at' => now()]);
+        }
+    }
+
+    public function isRead(): bool
+    {
+        return $this->read_at !== null;
+    }
+
+    public function typeLabel(): string
+    {
+        return match ($this->type) {
+            'JOIN_REQUEST' => 'Permintaan Gabung',
+            'JOIN_STATUS' => 'Status Request',
+            'NEW_CHAT' => 'Pesan Chat Baru',
+            'SCHEDULE_REMINDER' => 'Pengingat Jadwal',
+            'BOOKING' => 'Pemesanan',
+            default => 'Sistem',
+        };
+    }
+
+    public function resolveTargetUrl(): string
+    {
+        if (! $this->ref_id) {
+            return route('notifications.index');
+        }
+
+        return match ($this->ref_type) {
+            'room_chat' => OpenRoom::query()->whereKey($this->ref_id)->exists()
+                ? route('rooms.chat.show', $this->ref_id)
+                : route('rooms.index'),
+            'open_room' => OpenRoom::query()->whereKey($this->ref_id)->exists()
+                ? route('rooms.show', $this->ref_id)
+                : route('rooms.index'),
+            'booking' => Booking::query()->whereKey($this->ref_id)->exists()
+                ? route('bookings.show', $this->ref_id)
+                : route('bookings.index'),
+            default => route('notifications.index'),
+        };
     }
 }
-
